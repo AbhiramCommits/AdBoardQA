@@ -144,6 +144,14 @@ const DEFECTS: Defect[] = [
     defective: '',
     spec: 'cypress/e2e/campaign-create.cy.ts',
   },
+  {
+    id: 'ADQA-013',
+    title: 'Typing lost while a flight is saved',
+    file: 'web/src/pages/FlightSchedulerPage.ts',
+    correct: `    setDisabled(form, true);`,
+    defective: '',
+    spec: RESILIENCE,
+  },
 ];
 
 interface TestReport {
