@@ -94,5 +94,13 @@
     "caughtByNamedTest": true,
     "error": "Timed out retrying after 4000ms: expected '<div.error-banner>' not to be 'visible'",
     "failedServerTests": 0
+  },
+  {
+    "id": "ADQA-013",
+    "title": "Typing lost while a flight is saved",
+    "file": "web/src/pages/FlightSchedulerPage.ts",
+    "caughtByNamedTest": true,
+    "error": "Timed out retrying after 2000ms: expected '<select#screen>' to be 'disabled'",
+    "failedServerTests": 0
   }
 ]

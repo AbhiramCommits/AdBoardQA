@@ -96,7 +96,9 @@ The [test plan](docs/TEST_PLAN.md) maps each business rule to its tests.
   it took the reviewer's name from the browser, so typing another name got around it.
 - Coverage and mutation testing answer different questions. Nearly every line of the server code
   runs in a test, yet about one small change in eleven to the rules and the store goes unnoticed.
-- Automatic retries hide flaky tests. I turned them off, so a test that fails once is visible.
+- Automatic retries hide real bugs. With them off, the first CI run failed on a test
+  that typed into a form just as it was redrawn. A person typing fast would have lost their
+  input the same way.
 
 ## License
 

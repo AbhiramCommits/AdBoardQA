@@ -1,6 +1,6 @@
 # Defect log
 
-Apart from ADQA-012, these defects were not found in a finished product. The first commit of the app (`e22b9e9`)
+Apart from ADQA-012 and 013, these defects were not found in a finished product. The first commit of the app (`e22b9e9`)
 was written with eight known bugs in it, so that the Cypress suite would have something real to
 catch. Three more entries (ADQA-008 to 010) were error-handling features the first version did
 not have. The fixes and the tests came in `6276e78` and `601f75e`, the same evening.
@@ -54,9 +54,14 @@ so one failure replaced the whole page. They now load separately, with a retry f
 
 **ADQA-010, a publish conflict looked like a form error.** A 409 now has its own message.
 
-## Found by the replay
+## Bugs nobody planted
 
 **ADQA-012, the error banner was always visible.** "Campaign could not be created" stood on the
 form before anything had failed, because the banner's `display: flex` beat its `hidden`
 attribute. The test for ADQA-008 looked for a visible banner after a failure, so it could not
 fail. It now also checks that the banner is absent before.
+
+**ADQA-013, typing was lost while a flight was being saved.** The page redraws the form when the
+server answers, so anything typed in between vanished. On a slow CI runner this made the test for
+ADQA-003 fail in [the first CI run without automatic
+retries](https://github.com/AbhiramCommits/AdBoardQA/actions/runs/51569525983/attempts/1). The form is now locked until the server answers.
