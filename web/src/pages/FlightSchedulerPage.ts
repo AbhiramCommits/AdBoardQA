@@ -13,6 +13,12 @@ interface SchedulerState {
   screens: Screen[];
 }
 
+function setDisabled(form: HTMLFormElement, disabled: boolean): void {
+  form
+    .querySelectorAll<HTMLInputElement>('input, select, button')
+    .forEach((control) => (control.disabled = disabled));
+}
+
 export async function renderFlightSchedulerPage(
   root: HTMLElement,
   campaignId: string,
@@ -212,6 +218,8 @@ export async function renderFlightSchedulerPage(
     }
     clearFormError(root);
     const data = new FormData(form);
+    // Saving redraws the form, which would throw away anything typed meanwhile.
+    setDisabled(form, true);
     try {
       const updated = await api.addFlight(state.campaign.id, {
         screenId: String(data.get('screenId') ?? ''),
@@ -227,6 +235,7 @@ export async function renderFlightSchedulerPage(
       } else {
         showFormError(root, 'Flight could not be added. Please try again.');
       }
+      setDisabled(form, false);
     }
   }
 

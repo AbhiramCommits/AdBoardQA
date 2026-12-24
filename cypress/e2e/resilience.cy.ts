@@ -117,4 +117,35 @@ describe('API failure simulation', () => {
       });
     },
   );
+
+  it(
+    'ADQA-013: locks the flight form while a flight is being saved',
+    { tags: ['@regression'] },
+    () => {
+      cy.resetDb();
+      cy.loginAs('planner');
+      let answer: () => void = () => undefined;
+      cy.intercept('POST', '/api/campaigns/*/flights', (request) => {
+        return new Promise<void>((resolve) => {
+          answer = () => {
+            request.continue();
+            resolve();
+          };
+        });
+      });
+      cy.seedCampaign().then((campaign) => {
+        flightSchedulerPage
+          .visit(campaign.id)
+          .addFlight({
+            screenId: 'scr_airport_01',
+            startDate: '2026-08-03',
+            endDate: '2026-08-10',
+            dailyBudgetDollars: '100',
+          })
+          .expectFormLocked(true);
+      });
+      cy.then(() => answer());
+      flightSchedulerPage.expectFlightCount(1).expectFormLocked(false);
+    },
+  );
 });
