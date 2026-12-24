@@ -13,10 +13,7 @@ export default defineConfig({
     fixturesFolder: 'cypress/fixtures',
     video: true,
     screenshotOnRunFailure: true,
-    retries: {
-      runMode: 2,
-      openMode: 0,
-    },
+    retries: 0, // a flaky test should fail, not pass on the second try
     viewportWidth: 1280,
     viewportHeight: 800,
     reporter: 'cypress-multi-reporters',

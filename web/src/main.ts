@@ -1,9 +1,10 @@
 import './styles.css';
-import { currentUser } from './api';
+import { currentSession, signOut } from './api';
 import { renderApprovalPage } from './pages/ApprovalPage';
 import { renderCampaignBuilderPage } from './pages/CampaignBuilderPage';
 import { renderCampaignListPage } from './pages/CampaignListPage';
 import { renderFlightSchedulerPage } from './pages/FlightSchedulerPage';
+import { renderSignInPage } from './pages/SignInPage';
 
 function requireElement<T extends Element>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -14,7 +15,9 @@ function requireElement<T extends Element>(selector: string): T {
 }
 
 const root = requireElement<HTMLElement>('#app');
-requireElement<HTMLElement>('[data-cy="current-user"]').textContent = currentUser();
+const identity = requireElement<HTMLElement>('#identity');
+const userLabel = requireElement<HTMLElement>('[data-cy="current-user"]');
+requireElement('[data-cy="sign-out"]').addEventListener('click', signOut);
 
 async function render(): Promise<void> {
   const hash = window.location.hash || '#/campaigns';
@@ -23,6 +26,14 @@ async function render(): Promise<void> {
   // view instead of overwriting the page that is now on screen.
   const view = document.createElement('div');
   root.replaceChildren(view);
+
+  const session = currentSession();
+  identity.hidden = !session;
+  userLabel.textContent = session ? `${session.user.email} (${session.user.role})` : '';
+  if (!session) {
+    renderSignInPage(view, () => void render());
+    return;
+  }
   view.innerHTML = '<p class="muted" data-cy="loading">Loading…</p>';
 
   const flightMatch = /^#\/campaigns\/([^/]+)\/flights$/.exec(hash);
@@ -43,8 +54,7 @@ async function render(): Promise<void> {
   await renderCampaignListPage(view);
 }
 
-window.addEventListener('hashchange', () => {
-  void render();
-});
+window.addEventListener('hashchange', () => void render());
+window.addEventListener('signed-out', () => void render());
 
 void render();

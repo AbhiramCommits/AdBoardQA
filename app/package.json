@@ -5,7 +5,7 @@
   "type": "module",
   "main": "dist/server.js",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "ALLOW_TEST_RESET=1 tsx watch src/server.ts",
     "start": "node dist/server.js",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
@@ -18,7 +18,9 @@
   "devDependencies": {
     "@types/express": "^4.17.21",
     "@types/node": "^22.10.2",
+    "@types/supertest": "^7.2.1",
     "@vitest/coverage-v8": "^2.1.8",
+    "supertest": "^7.3.2",
     "tsx": "^4.19.2",
     "typescript": "~5.6.3",
     "vitest": "^2.1.8"

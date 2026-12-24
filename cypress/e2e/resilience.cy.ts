@@ -21,6 +21,7 @@ describe('API failure simulation', () => {
       });
 
       cy.resetDb();
+      cy.loginAs('planner');
       campaignBuilderPage.visit();
       cy.then(() => {
         cy.intercept(
@@ -44,6 +45,7 @@ describe('API failure simulation', () => {
     { tags: ['@regression'] },
     () => {
       cy.resetDb();
+      cy.loginAs('planner');
       cy.seedCampaign().then((campaign) => {
         cy.wrap(campaign.id).as('campaignId');
       });
@@ -79,6 +81,7 @@ describe('API failure simulation', () => {
       });
 
       cy.resetDb();
+      cy.loginAs('planner');
       cy.then(() => {
         cy.intercept(
           { method: 'POST', url: '/api/campaigns/**/publish', times: 1 },
@@ -101,6 +104,7 @@ describe('API failure simulation', () => {
     () => {
       cy.fixture('campaign-detail.json').then((campaign) => {
         cy.resetDb();
+        cy.loginAs('planner');
         campaignBuilderPage.visit();
         cy.intercept({ method: 'POST', url: '/api/campaigns' }, (request) => {
           request.reply({ delay: 1200, statusCode: 201, body: campaign });

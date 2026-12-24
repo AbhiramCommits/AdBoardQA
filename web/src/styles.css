@@ -489,10 +489,6 @@ textarea:focus {
     margin-left: 0;
   }
 
-  .identity {
-    display: none;
-  }
-
   .shell {
     padding: 1.4rem 1rem 3rem;
   }

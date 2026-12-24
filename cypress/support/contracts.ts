@@ -342,19 +342,11 @@ export const schemas = {
       endDate: isoDate,
     },
   } satisfies Schema,
-  approveRequest: {
-    type: 'object',
-    required: ['reviewer'],
-    properties: {
-      reviewer: { type: 'string' },
-    },
-  } satisfies Schema,
   rejectRequest: {
     type: 'object',
     required: ['reason'],
     properties: {
       reason: { type: 'string' },
-      reviewer: { type: 'string' },
     },
   } satisfies Schema,
   deleteResult: {

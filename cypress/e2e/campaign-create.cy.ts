@@ -5,6 +5,7 @@ import { flightSchedulerPage } from '../support/pages/FlightSchedulerPage';
 describe('Campaign creation', () => {
   beforeEach(() => {
     cy.resetDb();
+    cy.loginAs('planner');
     campaignListPage.visit();
   });
 

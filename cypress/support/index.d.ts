@@ -1,11 +1,25 @@
-import type { Campaign, CampaignPayload, FlightPayload, Role } from './types';
+import type {
+  Campaign,
+  CampaignPayload,
+  FlightPayload,
+  Role,
+  UserSession,
+} from './types';
 
 declare global {
   namespace Cypress {
     interface Chainable {
       resetDb(): Chainable<{ ok: boolean; screens: number; campaigns: number }>;
-      seedCampaign(payload?: Partial<CampaignPayload>): Chainable<Campaign>;
-      apiCreateCampaign(payload?: Partial<CampaignPayload>): Chainable<Campaign>;
+      sessionFor(role: Role): Chainable<UserSession>;
+      apiAs(
+        role: Role,
+        options: string | Partial<RequestOptions>,
+      ): Chainable<Response<any>>;
+      seedCampaign(payload?: Partial<CampaignPayload>, role?: Role): Chainable<Campaign>;
+      apiCreateCampaign(
+        payload?: Partial<CampaignPayload>,
+        role?: Role,
+      ): Chainable<Campaign>;
       apiAddFlight(campaignId: string, payload: FlightPayload): Chainable<Campaign>;
       loginAs(role: Role): Chainable<void>;
       expectFieldError(field: string, message: string): Chainable<JQuery<HTMLElement>>;

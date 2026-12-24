@@ -3,6 +3,7 @@ import { flightSchedulerPage } from '../support/pages/FlightSchedulerPage';
 describe('Flight scheduling', () => {
   beforeEach(() => {
     cy.resetDb();
+    cy.loginAs('planner');
     cy.seedCampaign().then((campaign) => {
       cy.wrap(campaign.id).as('campaignId');
     });
