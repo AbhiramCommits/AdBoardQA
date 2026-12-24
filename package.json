@@ -18,11 +18,13 @@
     "build": "npm run build --workspace app && npm run build --workspace web",
     "typecheck": "npm run typecheck --workspace app && npm run typecheck --workspace web && tsc -p tsconfig.json --noEmit",
     "test:unit": "npm --workspace app run test:unit --",
+    "test:mutation": "npm run test:mutation --workspace app",
     "test:e2e": "cypress run",
     "test:smoke": "cypress run --env grepTags=@smoke",
     "test:regression": "cypress run --env grepTags=@regression",
     "cy:open": "cypress open",
     "triage": "tsx scripts/triage.ts",
+    "results": "tsx scripts/results.ts",
     "lint": "eslint .",
     "format": "prettier --write ."
   },

@@ -1,26 +1,7 @@
 import { Router, type Request, type Response } from 'express';
+import { requireRole, sessionUser } from '../auth.js';
 import type { CampaignEvent } from '../domain/index.js';
 import type { CreateCampaignInput, CreateFlightInput, Store } from '../store.js';
-
-const DEFAULT_ACTOR = 'planner@adboard.test';
-
-function actorFrom(request: Request): string {
-  return request.header('x-user')?.trim() || DEFAULT_ACTOR;
-}
-
-function reviewerFrom(
-  request: Request,
-  body: Record<string, unknown>,
-): string | undefined {
-  const header = request.header('x-reviewer')?.trim();
-  if (header) {
-    return header;
-  }
-  const bodyReviewer = body['reviewer'];
-  return typeof bodyReviewer === 'string' && bodyReviewer.trim().length > 0
-    ? bodyReviewer.trim()
-    : undefined;
-}
 
 function stringField(value: unknown): string {
   return typeof value === 'string' ? value : '';
@@ -46,7 +27,7 @@ export function createCampaignsRouter(store: Store): Router {
       startDate: stringField(body['startDate']),
       endDate: stringField(body['endDate']),
     };
-    const campaign = store.createCampaign(input, actorFrom(request));
+    const campaign = store.createCampaign(input, sessionUser(response).email);
     response.status(201).json(campaign);
   });
 
@@ -65,7 +46,7 @@ export function createCampaignsRouter(store: Store): Router {
     const campaign = store.addFlight(
       request.params['id'] ?? '',
       input,
-      actorFrom(request),
+      sessionUser(response).email,
     );
     response.status(201).json(campaign);
   });
@@ -75,7 +56,7 @@ export function createCampaignsRouter(store: Store): Router {
     const campaign = store.deleteFlight(
       request.params['id'] ?? '',
       flightId,
-      actorFrom(request),
+      sessionUser(response).email,
     );
     response.status(200).json({ deletedFlightId: flightId, campaign });
   });
@@ -87,18 +68,15 @@ export function createCampaignsRouter(store: Store): Router {
       const campaign = store.transition(
         request.params['id'] ?? '',
         event,
-        actorFrom(request),
-        {
-          reviewer: reviewerFrom(request, body),
-          reason: stringField(body['reason']),
-        },
+        sessionUser(response).email,
+        stringField(body['reason']),
       );
       response.status(200).json(campaign);
     };
 
   router.post('/:id/submit', action('submit'));
-  router.post('/:id/approve', action('approve'));
-  router.post('/:id/reject', action('reject'));
+  router.post('/:id/approve', requireRole('reviewer', 'admin'), action('approve'));
+  router.post('/:id/reject', requireRole('reviewer', 'admin'), action('reject'));
   router.post('/:id/publish', action('publish'));
 
   return router;

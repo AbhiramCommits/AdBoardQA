@@ -11,6 +11,7 @@ const FLIGHT = {
 describe('Approval workflow', () => {
   beforeEach(() => {
     cy.resetDb();
+    cy.loginAs('planner');
     cy.seedCampaign().then((campaign) => {
       cy.apiAddFlight(campaign.id, FLIGHT);
       cy.wrap(campaign).as('campaign');
@@ -19,9 +20,14 @@ describe('Approval workflow', () => {
 
   it('submits and approves a campaign as a reviewer', { tags: ['@smoke'] }, () => {
     cy.get<Campaign>('@campaign').then((campaign) => {
-      approvalPage.visit(campaign.id).expectStatus('draft').submitForApproval().approve();
+      approvalPage
+        .visit(campaign.id)
+        .expectStatus('draft')
+        .submitForApproval()
+        .continueAs('reviewer', campaign.id)
+        .approve();
 
-      cy.request(`/api/campaigns/${campaign.id}`)
+      cy.apiAs('planner', `/api/campaigns/${campaign.id}`)
         .its('body.status')
         .should('eq', 'approved');
     });
@@ -35,10 +41,11 @@ describe('Approval workflow', () => {
         approvalPage
           .visit(campaign.id)
           .submitForApproval()
+          .continueAs('reviewer', campaign.id)
           .reject('Budget is too high for the Q3 window')
           .expectRejection('Budget is too high for the Q3 window');
 
-        cy.request(`/api/campaigns/${campaign.id}`).then((response) => {
+        cy.apiAs('planner', `/api/campaigns/${campaign.id}`).then((response) => {
           expect(response.body.status).to.eq('draft');
           expect(response.body.lastRejection.reason).to.eq(
             'Budget is too high for the Q3 window',
@@ -57,34 +64,13 @@ describe('Approval workflow', () => {
         approvalPage
           .visit(campaign.id)
           .submitForApproval()
+          .continueAs('reviewer', campaign.id)
           .clickReject()
           .expectFieldError('reason', 'A rejection reason is required')
           .expectStatus('pending_approval');
       });
     },
   );
-
-  it('requires a reviewer header to approve', { tags: ['@regression'] }, () => {
-    cy.get<Campaign>('@campaign').then((campaign) => {
-      cy.request({
-        method: 'POST',
-        url: `/api/campaigns/${campaign.id}/submit`,
-      })
-        .its('status')
-        .should('eq', 200);
-
-      cy.request({
-        method: 'POST',
-        url: `/api/campaigns/${campaign.id}/approve`,
-        body: {},
-        failOnStatusCode: false,
-      }).then((response) => {
-        expect(response.status).to.eq(422);
-        expect(response.body.error.code).to.eq('REVIEWER_REQUIRED');
-        expect(response.body.error.field).to.eq('reviewer');
-      });
-    });
-  });
 
   it('cannot submit a campaign with no flights', { tags: ['@regression'] }, () => {
     approvalPage
@@ -104,7 +90,7 @@ describe('Approval workflow', () => {
       .publish()
       .expectLive();
 
-    cy.request('/api/campaigns/cmp_seed_approved')
+    cy.apiAs('planner', '/api/campaigns/cmp_seed_approved')
       .its('body.status')
       .should('eq', 'live');
   });
@@ -129,7 +115,7 @@ describe('Approval workflow', () => {
       ];
 
       for (const [campaignId, event] of illegalTransitions) {
-        cy.request({
+        cy.apiAs('admin', {
           method: 'POST',
           url: `/api/campaigns/${campaignId}/${event}`,
           body: { reason: 'attempted illegal transition' },
@@ -140,16 +126,18 @@ describe('Approval workflow', () => {
         });
       }
 
-      cy.request('/api/campaigns/cmp_seed_draft')
+      cy.apiAs('planner', '/api/campaigns/cmp_seed_draft')
         .its('body.status')
         .should('eq', 'draft');
-      cy.request('/api/campaigns/cmp_seed_pending')
+      cy.apiAs('planner', '/api/campaigns/cmp_seed_pending')
         .its('body.status')
         .should('eq', 'pending_approval');
-      cy.request('/api/campaigns/cmp_seed_approved')
+      cy.apiAs('planner', '/api/campaigns/cmp_seed_approved')
         .its('body.status')
         .should('eq', 'approved');
-      cy.request('/api/campaigns/cmp_seed_live').its('body.status').should('eq', 'live');
+      cy.apiAs('planner', '/api/campaigns/cmp_seed_live')
+        .its('body.status')
+        .should('eq', 'live');
     },
   );
 });

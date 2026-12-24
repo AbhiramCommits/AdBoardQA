@@ -1,5 +1,10 @@
 export type Role = 'planner' | 'reviewer' | 'admin';
 
+export interface UserSession {
+  token: string;
+  user: { email: string; role: Role };
+}
+
 export type CampaignStatus = 'draft' | 'pending_approval' | 'approved' | 'live';
 
 export interface CampaignPayload {

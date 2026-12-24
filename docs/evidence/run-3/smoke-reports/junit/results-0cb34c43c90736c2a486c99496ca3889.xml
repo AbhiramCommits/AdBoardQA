@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Mocha Tests" time="0.034" tests="5" failures="0" skipped="5">
+  <testsuite name="Root Suite" timestamp="2026-12-24T11:09:37" tests="0" file="cypress/e2e/resilience.cy.ts" time="0.000" failures="0">
+  </testsuite>
+  <testsuite name="API failure simulation" timestamp="2026-12-24T11:09:37" tests="5" time="0.020" failures="0" skipped="5">
+    <testcase name="API failure simulation ADQA-008: shows a retryable error banner when campaign creation returns 500" time="0.000" classname="ADQA-008: shows a retryable error banner when campaign creation returns 500">
+      <skipped/>
+    </testcase>
+    <testcase name="API failure simulation ADQA-009: shows an empty state with retry when the screens request fails at the network layer" time="0.000" classname="ADQA-009: shows an empty state with retry when the screens request fails at the network layer">
+      <skipped/>
+    </testcase>
+    <testcase name="API failure simulation ADQA-010: surfaces a conflict message when publishing returns 409" time="0.000" classname="ADQA-010: surfaces a conflict message when publishing returns 409">
+      <skipped/>
+    </testcase>
+    <testcase name="API failure simulation shows a loading state and disables submit while a delayed create is in flight" time="0.000" classname="shows a loading state and disables submit while a delayed create is in flight">
+      <skipped/>
+    </testcase>
+    <testcase name="API failure simulation ADQA-013: locks the flight form while a flight is being saved" time="0.000" classname="ADQA-013: locks the flight form while a flight is being saved">
+      <skipped/>
+    </testcase>
+  </testsuite>
+</testsuites>

@@ -20,7 +20,7 @@ The API listens on `http://localhost:3001`; the Vite UI listens on `http://local
   test genuinely belongs in both gates. Prefer one tag so suite counts stay unambiguous.
 - Specs never contain raw selectors. Add or extend a page object in
   `cypress/support/pages/` instead.
-- Every exploratory defect must have a named regression test beginning with its `ADQA-###` ID.
+- Every logged defect must have a named regression test beginning with its `ADQA-###` ID.
 
 ## Adding a spec with the page-object pattern
 
@@ -61,6 +61,7 @@ The API listens on `http://localhost:3001`; the Vite UI listens on `http://local
        { tags: ['@regression'] },
        () => {
          cy.resetDb();
+         cy.loginAs('planner');
          cy.seedCampaign().then((campaign) => {
            flightSchedulerPage
              .visit(campaign.id)
@@ -90,10 +91,10 @@ The API listens on `http://localhost:3001`; the Vite UI listens on `http://local
 ## Defect workflow
 
 1. Reproduce against the running app and capture the actual response/UI state.
-2. Add a row to `docs/DEFECT_LOG.md` with ID, severity, steps, expected vs. actual, root cause and
-   affected component.
-3. Write the failing named test first: `it('ADQA-012: …', { tags: ['@regression'] }, …)`.
-4. Fix the app, rerun the test to green, and put the test file:line back into the defect log.
+2. Write the failing named test first: `it('ADQA-012: …', { tags: ['@regression'] }, …)`.
+3. Fix the app and rerun the test.
+4. Describe the defect in `docs/DEFECT_LOG.md` and add it to `scripts/replay-defects.ts`, so
+   that anybody can put it back and see the test fail.
 
 ## Commits
 

@@ -1,8 +1,7 @@
 import {
   ApiRequestError,
   api,
-  currentReviewer,
-  setCurrentReviewer,
+  currentSession,
   statusLabel,
   type Campaign,
   type Screen,
@@ -75,15 +74,17 @@ export async function renderApprovalPage(
         <p class="muted">Submitting locks flight edits until a reviewer rejects the plan.</p>
         <button class="button" type="button" data-cy="submit-approval">Submit for approval</button>
       `;
+    } else if (
+      campaign.status === 'pending_approval' &&
+      currentSession()?.user.role === 'planner'
+    ) {
+      actions = `
+        <h3>Waiting for a reviewer</h3>
+        <p class="muted" data-cy="needs-reviewer">Only a reviewer can approve or reject this plan.</p>
+      `;
     } else if (campaign.status === 'pending_approval') {
       actions = `
         <h3>Reviewer decision</h3>
-        <div class="field">
-          <label for="reviewer">Reviewer email</label>
-          <input id="reviewer" data-cy="reviewer-input" type="email" value="${escapeHtml(
-            currentReviewer(),
-          )}" />
-        </div>
         <div class="actions-row">
           <button class="button" type="button" data-cy="approve">Approve campaign</button>
           <button class="danger-button" type="button" data-cy="reject">Reject</button>
@@ -221,18 +222,12 @@ export async function renderApprovalPage(
       void perform(() => api.submit(id));
     });
     root.querySelector('[data-cy="approve"]')?.addEventListener('click', () => {
-      const reviewer =
-        root.querySelector<HTMLInputElement>('[data-cy="reviewer-input"]')?.value ?? '';
-      setCurrentReviewer(reviewer);
-      void perform(() => api.approve(id, reviewer));
+      void perform(() => api.approve(id));
     });
     root.querySelector('[data-cy="reject"]')?.addEventListener('click', () => {
-      const reviewer =
-        root.querySelector<HTMLInputElement>('[data-cy="reviewer-input"]')?.value ?? '';
       const reason =
         root.querySelector<HTMLTextAreaElement>('[data-cy="reject-reason"]')?.value ?? '';
-      setCurrentReviewer(reviewer);
-      void perform(() => api.reject(id, reason, reviewer));
+      void perform(() => api.reject(id, reason));
     });
     root.querySelector('[data-cy="publish"]')?.addEventListener('click', () => {
       void perform(() => api.publish(id));

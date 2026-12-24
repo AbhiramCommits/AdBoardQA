@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Mocha Tests" time="2.010" tests="7" failures="0" skipped="1">
+  <testsuite name="Root Suite" timestamp="2026-12-24T11:03:30" tests="0" file="cypress/e2e/sign-in.cy.ts" time="0.000" failures="0">
+  </testsuite>
+  <testsuite name="Sign-in and roles" timestamp="2026-12-24T11:03:30" tests="7" time="1.999" failures="0" skipped="1">
+    <testcase name="Sign-in and roles signs in through the form and out again" time="0.000" classname="signs in through the form and out again">
+      <skipped/>
+    </testcase>
+    <testcase name="Sign-in and roles refuses a wrong password" time="0.888" classname="refuses a wrong password">
+    </testcase>
+    <testcase name="Sign-in and roles refuses every data endpoint without a session" time="0.190" classname="refuses every data endpoint without a session">
+    </testcase>
+    <testcase name="Sign-in and roles does not let a planner approve by forging the reviewer" time="0.051" classname="does not let a planner approve by forging the reviewer">
+    </testcase>
+    <testcase name="Sign-in and roles refuses a token whose role was edited" time="0.033" classname="refuses a token whose role was edited">
+    </testcase>
+    <testcase name="Sign-in and roles shows a planner no approval buttons" time="0.275" classname="shows a planner no approval buttons">
+    </testcase>
+    <testcase name="Sign-in and roles returns to the sign-in form when the session is no longer accepted" time="0.420" classname="returns to the sign-in form when the session is no longer accepted">
+    </testcase>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Mocha Tests" time="0.036" tests="6" failures="0" skipped="6">
+  <testsuite name="Root Suite" timestamp="2026-12-24T11:09:09" tests="0" file="cypress/e2e/api-contract.cy.ts" time="0.000" failures="0">
+  </testsuite>
+  <testsuite name="REST contract" timestamp="2026-12-24T11:09:09" tests="6" time="0.020" failures="0" skipped="6">
+    <testcase name="REST contract serves screens, campaign list and campaign detail with the documented schema" time="0.000" classname="serves screens, campaign list and campaign detail with the documented schema">
+      <skipped/>
+    </testcase>
+    <testcase name="REST contract returns 201 for a valid create and 422 with the error envelope for invalid input" time="0.000" classname="returns 201 for a valid create and 422 with the error envelope for invalid input">
+      <skipped/>
+    </testcase>
+    <testcase name="REST contract books and deletes flights with the documented request and response shapes" time="0.000" classname="books and deletes flights with the documented request and response shapes">
+      <skipped/>
+    </testcase>
+    <testcase name="REST contract contracts submit, approve and publish transitions" time="0.000" classname="contracts submit, approve and publish transitions">
+      <skipped/>
+    </testcase>
+    <testcase name="REST contract contracts rejection, including the 422 reason validation" time="0.000" classname="contracts rejection, including the 422 reason validation">
+      <skipped/>
+    </testcase>
+    <testcase name="REST contract returns 200 for reset and a 409 error envelope for an illegal transition" time="0.000" classname="returns 200 for reset and a 409 error envelope for an illegal transition">
+      <skipped/>
+    </testcase>
+  </testsuite>
+</testsuites>

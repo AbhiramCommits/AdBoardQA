@@ -10,6 +10,7 @@ services:
     environment:
       PORT: '3001'
       DATA_FILE: /data/db.json
+      ALLOW_TEST_RESET: '1' # for the Cypress suite; leave it out anywhere real
     volumes:
       - adboard-data:/data
     healthcheck:

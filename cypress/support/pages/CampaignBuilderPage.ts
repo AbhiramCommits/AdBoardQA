@@ -87,6 +87,11 @@ export class CampaignBuilderPage {
     return this;
   }
 
+  expectNoErrorBanner(): this {
+    cy.get('[data-cy="error-banner"]').should('not.be.visible');
+    return this;
+  }
+
   expectErrorBanner(message: string): this {
     cy.get('[data-cy="error-banner"]').should('be.visible').and('contain.text', message);
     return this;

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Mocha Tests" time="5.113" tests="1" failures="0">
+  <testsuite name="Root Suite" timestamp="2026-12-24T11:09:25" tests="0" file="cypress/e2e/end-to-end-publish.cy.ts" time="0.000" failures="0">
+  </testsuite>
+  <testsuite name="End-to-end publish journey" timestamp="2026-12-24T11:09:25" tests="1" time="5.100" failures="0">
+    <testcase name="End-to-end publish journey walks create, schedule, approve and publish to a live campaign" time="5.022" classname="walks create, schedule, approve and publish to a live campaign">
+    </testcase>
+  </testsuite>
+</testsuites>

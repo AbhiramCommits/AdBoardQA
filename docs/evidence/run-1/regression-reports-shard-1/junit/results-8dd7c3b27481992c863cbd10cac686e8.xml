@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Mocha Tests" time="7.117" tests="5" failures="0" skipped="1">
+  <testsuite name="Root Suite" timestamp="2026-12-24T11:03:09" tests="0" file="cypress/e2e/campaign-create.cy.ts" time="0.000" failures="0">
+  </testsuite>
+  <testsuite name="Campaign creation" timestamp="2026-12-24T11:03:09" tests="5" time="7.106" failures="0" skipped="1">
+    <testcase name="Campaign creation creates a campaign and opens the flight scheduler" time="0.000" classname="creates a campaign and opens the flight scheduler">
+      <skipped/>
+    </testcase>
+    <testcase name="Campaign creation ADQA-012: shows no error banner before anything has failed" time="0.519" classname="ADQA-012: shows no error banner before anything has failed">
+    </testcase>
+    <testcase name="Campaign creation shows inline field errors for every required campaign field" time="2.529" classname="shows inline field errors for every required campaign field">
+    </testcase>
+    <testcase name="Campaign creation rejects a campaign whose end date is before its start date" time="2.074" classname="rejects a campaign whose end date is before its start date">
+    </testcase>
+    <testcase name="Campaign creation rejects a zero-dollar campaign budget" time="1.884" classname="rejects a zero-dollar campaign budget">
+    </testcase>
+  </testsuite>
+</testsuites>

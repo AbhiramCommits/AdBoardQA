@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Mocha Tests" time="0.052" tests="8" failures="0" skipped="8">
+  <testsuite name="Root Suite" timestamp="2026-12-24T11:01:30" tests="0" file="cypress/e2e/defect-regressions.cy.ts" time="0.000" failures="0">
+  </testsuite>
+  <testsuite name="Defect regressions" timestamp="2026-12-24T11:01:30" tests="8" time="0.025" failures="0" skipped="8">
+    <testcase name="Defect regressions ADQA-001: rejects a negative daily flight budget" time="0.000" classname="ADQA-001: rejects a negative daily flight budget">
+      <skipped/>
+    </testcase>
+    <testcase name="Defect regressions ADQA-002: accepts a same-day flight" time="0.000" classname="ADQA-002: accepts a same-day flight">
+      <skipped/>
+    </testcase>
+    <testcase name="Defect regressions ADQA-003: accepts adjacent, non-overlapping flights on one screen" time="0.000" classname="ADQA-003: accepts adjacent, non-overlapping flights on one screen">
+      <skipped/>
+    </testcase>
+    <testcase name="Defect regressions ADQA-004: rejects a 300-character campaign name" time="0.000" classname="ADQA-004: rejects a 300-character campaign name">
+      <skipped/>
+    </testcase>
+    <testcase name="Defect regressions ADQA-005: double-clicking create sends exactly one POST" time="0.000" classname="ADQA-005: double-clicking create sends exactly one POST">
+      <skipped/>
+    </testcase>
+    <testcase name="Defect regressions ADQA-006: refuses to delete a flight after approval or publish" time="0.000" classname="ADQA-006: refuses to delete a flight after approval or publish">
+      <skipped/>
+    </testcase>
+    <testcase name="Defect regressions ADQA-007: shows cent-accurate flight costs and totals" time="0.000" classname="ADQA-007: shows cent-accurate flight costs and totals">
+      <skipped/>
+    </testcase>
+    <testcase name="Defect regressions ADQA-011: refuses a reviewer approving their own campaign" time="0.000" classname="ADQA-011: refuses a reviewer approving their own campaign">
+      <skipped/>
+    </testcase>
+  </testsuite>
+</testsuites>

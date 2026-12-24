@@ -1,0 +1,18 @@
+{
+  "spec": "cypress/e2e/end-to-end-publish.cy.ts",
+  "stats": {
+    "tests": 1,
+    "passes": 1,
+    "failures": 0,
+    "pending": 0,
+    "duration": 5346
+  },
+  "tests": [
+    {
+      "title": "End-to-end publish journey walks create, schedule, approve and publish to a live campaign",
+      "state": "passed",
+      "duration": 5257,
+      "error": null
+    }
+  ]
+}

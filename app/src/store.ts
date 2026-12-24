@@ -59,11 +59,6 @@ export interface CreateFlightInput {
   dailyBudgetCents: number;
 }
 
-export interface TransitionMeta {
-  reviewer?: string;
-  reason?: string;
-}
-
 export interface StoreOptions {
   filePath?: string | null;
   data?: DatabaseShape;
@@ -259,7 +254,7 @@ export class Store {
     campaignId: string,
     event: CampaignEvent,
     actor: string,
-    meta: TransitionMeta = {},
+    reason = '',
   ): CampaignDetail {
     const campaign = this.requireCampaign(campaignId);
     const from = campaign.status;
@@ -278,17 +273,9 @@ export class Store {
         field: 'flights',
       });
     }
-    if (event === 'approve' && !meta.reviewer) {
-      throw fromValidationIssue({
-        code: 'REVIEWER_REQUIRED',
-        message: 'A reviewer is required to approve a campaign',
-        field: 'reviewer',
-      });
-    }
     if (
       event === 'approve' &&
-      meta.reviewer &&
-      meta.reviewer.trim().toLowerCase() === campaign.createdBy.trim().toLowerCase()
+      actor.trim().toLowerCase() === campaign.createdBy.trim().toLowerCase()
     ) {
       throw conflict(
         'SELF_APPROVAL',
@@ -296,7 +283,7 @@ export class Store {
         'reviewer',
       );
     }
-    if (event === 'reject' && (!meta.reason || meta.reason.trim().length === 0)) {
+    if (event === 'reject' && reason.trim().length === 0) {
       throw fromValidationIssue({
         code: 'REJECTION_REASON_REQUIRED',
         message: 'A rejection reason is required',
@@ -314,12 +301,12 @@ export class Store {
         from,
         to,
         actor,
-        note: `Approved by ${meta.reviewer}`,
+        note: `Approved by ${actor}`,
       });
     } else if (event === 'reject') {
       campaign.lastRejection = {
-        reason: (meta.reason ?? '').trim(),
-        reviewer: meta.reviewer ?? actor,
+        reason: reason.trim(),
+        reviewer: actor,
         at: now,
       };
       campaign.history.push({

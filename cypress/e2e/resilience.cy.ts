@@ -21,7 +21,8 @@ describe('API failure simulation', () => {
       });
 
       cy.resetDb();
-      campaignBuilderPage.visit();
+      cy.loginAs('planner');
+      campaignBuilderPage.visit().expectFormVisible().expectNoErrorBanner();
       cy.then(() => {
         cy.intercept(
           { method: 'POST', url: '/api/campaigns', times: 1 },
@@ -44,6 +45,7 @@ describe('API failure simulation', () => {
     { tags: ['@regression'] },
     () => {
       cy.resetDb();
+      cy.loginAs('planner');
       cy.seedCampaign().then((campaign) => {
         cy.wrap(campaign.id).as('campaignId');
       });
@@ -79,6 +81,7 @@ describe('API failure simulation', () => {
       });
 
       cy.resetDb();
+      cy.loginAs('planner');
       cy.then(() => {
         cy.intercept(
           { method: 'POST', url: '/api/campaigns/**/publish', times: 1 },
@@ -101,6 +104,7 @@ describe('API failure simulation', () => {
     () => {
       cy.fixture('campaign-detail.json').then((campaign) => {
         cy.resetDb();
+        cy.loginAs('planner');
         campaignBuilderPage.visit();
         cy.intercept({ method: 'POST', url: '/api/campaigns' }, (request) => {
           request.reply({ delay: 1200, statusCode: 201, body: campaign });
@@ -111,6 +115,37 @@ describe('API failure simulation', () => {
 
         cy.wait('@slowCreate').its('response.statusCode').should('eq', 201);
       });
+    },
+  );
+
+  it(
+    'ADQA-013: locks the flight form while a flight is being saved',
+    { tags: ['@regression'] },
+    () => {
+      cy.resetDb();
+      cy.loginAs('planner');
+      let answer: () => void = () => undefined;
+      cy.intercept('POST', '/api/campaigns/*/flights', (request) => {
+        return new Promise<void>((resolve) => {
+          answer = () => {
+            request.continue();
+            resolve();
+          };
+        });
+      });
+      cy.seedCampaign().then((campaign) => {
+        flightSchedulerPage
+          .visit(campaign.id)
+          .addFlight({
+            screenId: 'scr_airport_01',
+            startDate: '2026-08-03',
+            endDate: '2026-08-10',
+            dailyBudgetDollars: '100',
+          })
+          .expectFormLocked(true);
+      });
+      cy.then(() => answer());
+      flightSchedulerPage.expectFlightCount(1).expectFormLocked(false);
     },
   );
 });

@@ -1,0 +1,42 @@
+{
+  "spec": "cypress/e2e/resilience.cy.ts",
+  "stats": {
+    "tests": 5,
+    "passes": 5,
+    "failures": 0,
+    "pending": 0,
+    "duration": 7139
+  },
+  "tests": [
+    {
+      "title": "API failure simulation ADQA-008: shows a retryable error banner when campaign creation returns 500",
+      "state": "passed",
+      "duration": 2107,
+      "error": null
+    },
+    {
+      "title": "API failure simulation ADQA-009: shows an empty state with retry when the screens request fails at the network layer",
+      "state": "passed",
+      "duration": 326,
+      "error": null
+    },
+    {
+      "title": "API failure simulation ADQA-010: surfaces a conflict message when publishing returns 409",
+      "state": "passed",
+      "duration": 274,
+      "error": null
+    },
+    {
+      "title": "API failure simulation shows a loading state and disables submit while a delayed create is in flight",
+      "state": "passed",
+      "duration": 2959,
+      "error": null
+    },
+    {
+      "title": "API failure simulation ADQA-013: locks the flight form while a flight is being saved",
+      "state": "passed",
+      "duration": 1330,
+      "error": null
+    }
+  ]
+}

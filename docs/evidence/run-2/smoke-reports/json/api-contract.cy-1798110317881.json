@@ -1,0 +1,48 @@
+{
+  "spec": "cypress/e2e/api-contract.cy.ts",
+  "stats": {
+    "tests": 6,
+    "passes": 0,
+    "failures": 0,
+    "pending": 6,
+    "duration": 47
+  },
+  "tests": [
+    {
+      "title": "REST contract serves screens, campaign list and campaign detail with the documented schema",
+      "state": "pending",
+      "duration": 0,
+      "error": null
+    },
+    {
+      "title": "REST contract returns 201 for a valid create and 422 with the error envelope for invalid input",
+      "state": "pending",
+      "duration": 0,
+      "error": null
+    },
+    {
+      "title": "REST contract books and deletes flights with the documented request and response shapes",
+      "state": "pending",
+      "duration": 0,
+      "error": null
+    },
+    {
+      "title": "REST contract contracts submit, approve and publish transitions",
+      "state": "pending",
+      "duration": 0,
+      "error": null
+    },
+    {
+      "title": "REST contract contracts rejection, including the 422 reason validation",
+      "state": "pending",
+      "duration": 0,
+      "error": null
+    },
+    {
+      "title": "REST contract returns 200 for reset and a 409 error envelope for an illegal transition",
+      "state": "pending",
+      "duration": 0,
+      "error": null
+    }
+  ]
+}

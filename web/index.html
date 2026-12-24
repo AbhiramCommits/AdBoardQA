@@ -22,7 +22,10 @@
         <a href="#/campaigns" data-cy="nav-campaigns">Campaigns</a>
         <a href="#/campaigns/new" data-cy="nav-new-campaign">New campaign</a>
       </nav>
-      <div class="identity" data-cy="current-user">planner@adboard.test</div>
+      <div class="identity" id="identity" hidden>
+        <span data-cy="current-user"></span>
+        <button class="ghost-button" type="button" data-cy="sign-out">Sign out</button>
+      </div>
     </header>
     <main id="app" class="shell" aria-live="polite">
       <p class="muted" data-cy="app-loading">Loading AdBoardQA…</p>

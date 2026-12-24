@@ -68,6 +68,21 @@ export class FlightSchedulerPage {
     return this;
   }
 
+  expectFormLocked(locked: boolean): this {
+    for (const field of [
+      'screen-select',
+      'flight-start-input',
+      'flight-end-input',
+      'daily-budget-input',
+      'add-flight',
+    ]) {
+      cy.get(`[data-cy="${field}"]`, { timeout: 2000 }).should(
+        locked ? 'be.disabled' : 'be.enabled',
+      );
+    }
+    return this;
+  }
+
   row(screenName: string): Cypress.Chainable<JQuery<HTMLElement>> {
     return cy.contains('[data-cy="flight-row"]', screenName);
   }

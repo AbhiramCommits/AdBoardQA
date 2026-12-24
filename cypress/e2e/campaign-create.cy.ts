@@ -5,6 +5,7 @@ import { flightSchedulerPage } from '../support/pages/FlightSchedulerPage';
 describe('Campaign creation', () => {
   beforeEach(() => {
     cy.resetDb();
+    cy.loginAs('planner');
     campaignListPage.visit();
   });
 
@@ -28,6 +29,15 @@ describe('Campaign creation', () => {
       .expectCampaign('Harbor Light Summer Push')
       .expectStatus('Harbor Light Summer Push', 'draft');
   });
+
+  it(
+    'ADQA-012: shows no error banner before anything has failed',
+    { tags: ['@regression'] },
+    () => {
+      campaignListPage.startNewCampaign();
+      campaignBuilderPage.expectFormVisible().expectNoErrorBanner();
+    },
+  );
 
   it(
     'shows inline field errors for every required campaign field',

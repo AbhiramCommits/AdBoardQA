@@ -1,208 +1,84 @@
-# AdBoardQA Defect Log
+# Defect log
 
-Manual exploratory session date: 2026-11-05. Environment: local Node 20+ API on
-`http://localhost:3001`, Vite UI on `http://localhost:5173`, deterministic seed via
-`POST /api/test/reset`. Every entry below was reproduced against the running app before it was
-fixed, and every entry now has a passing named regression test.
+Apart from ADQA-012 and 013, these defects were not found in a finished product. The first commit of the app (`e22b9e9`)
+was written with eight known bugs in it, so that the Cypress suite would have something real to
+catch. Three more entries (ADQA-008 to 010) were error-handling features the first version did
+not have. The fixes and the tests came in `6276e78` and `601f75e`, the same evening.
 
-**Severity summary:** 1 Critical · 4 High · 5 Medium · 1 Low. **Total: 11 defects.** All 11 are
-covered by named regression tests.
+What the log can show is whether each named test really catches its bug. `scripts/replay-defects.ts`
+puts every defect back into the current code, one at a time, and runs that test and the server
+tests. Each test must pass before the change and fail after it. The outcome is in
+[`evidence/defect-replay.json`](evidence/defect-replay.json).
 
-| ID       | Title                                                | Severity | Component    | Regression test                            |
-| -------- | ---------------------------------------------------- | -------- | ------------ | ------------------------------------------ |
-| ADQA-001 | Negative daily flight budget accepted                | High     | domain / API | `cypress/e2e/defect-regressions.cy.ts:18`  |
-| ADQA-002 | Same-day flights rejected                            | Medium   | domain       | `cypress/e2e/defect-regressions.cy.ts:36`  |
-| ADQA-003 | Adjacent flights falsely rejected as overlapping     | Medium   | domain       | `cypress/e2e/defect-regressions.cy.ts:54`  |
-| ADQA-004 | 300-character campaign names accepted                | Low      | domain / API | `cypress/e2e/defect-regressions.cy.ts:77`  |
-| ADQA-005 | Double-click creates duplicate campaigns             | High     | web UI       | `cypress/e2e/defect-regressions.cy.ts:90`  |
-| ADQA-006 | Flights can be deleted after approval or publish     | High     | store / API  | `cypress/e2e/defect-regressions.cy.ts:120` |
-| ADQA-007 | Flight costs and totals drop cents in the UI         | Medium   | web UI       | `cypress/e2e/defect-regressions.cy.ts:143` |
-| ADQA-008 | Create 500 has no retryable error banner             | Medium   | web UI       | `cypress/e2e/resilience.cy.ts:15`          |
-| ADQA-009 | Screens network failure has no empty state or retry  | High     | web UI       | `cypress/e2e/resilience.cy.ts:43`          |
-| ADQA-010 | Publish conflict is rendered as a generic form error | Medium   | web UI       | `cypress/e2e/resilience.cy.ts:73`          |
-| ADQA-011 | Creators can approve their own campaigns             | Critical | store / API  | `cypress/e2e/defect-regressions.cy.ts:166` |
+<!-- replay:start -->
 
----
+| Defect   |                                           | Caught by its Cypress test | Server tests that fail |
+| -------- | ----------------------------------------- | -------------------------- | ---------------------: |
+| ADQA-001 | Negative daily budget accepted            | yes                        |                      2 |
+| ADQA-002 | Same-day flights rejected                 | yes                        |                      2 |
+| ADQA-003 | Adjacent flights rejected as overlapping  | yes                        |                      2 |
+| ADQA-004 | 300-character names accepted              | yes                        |                      1 |
+| ADQA-005 | Double-click creates two campaigns        | yes                        |                      0 |
+| ADQA-006 | Flights deletable after approval          | yes                        |                      3 |
+| ADQA-007 | Cents missing in the UI                   | yes                        |                      0 |
+| ADQA-008 | No retry after a failed create            | yes                        |                      0 |
+| ADQA-009 | No retry when screens fail to load        | yes                        |                      0 |
+| ADQA-010 | Publish conflict shown as a form error    | yes                        |                      0 |
+| ADQA-011 | Creators approve their own campaigns      | yes                        |                      2 |
+| ADQA-012 | Error banner shown before anything failed | yes                        |                      0 |
+| ADQA-013 | Typing lost while a flight is saved       | yes                        |                      0 |
 
-## ADQA-001 — Negative daily flight budget accepted
+<!-- replay:end -->
 
-- **Severity:** High
-- **Affected component:** `app/src/domain/campaign.ts` (`validateDailyBudget`), reached through
-  `app/src/store.ts` (`addFlight`)
-- **Steps to reproduce:**
-  1. `POST /api/test/reset`.
-  2. Create a campaign for 2026-08-01 → 2026-08-31 with an $8,000 budget.
-  3. `POST /api/campaigns/{id}/flights` with
-     `{"screenId":"scr_airport_01","startDate":"2026-08-03","endDate":"2026-08-10","dailyBudgetCents":-50000}`.
-- **Expected:** `422` with `{error:{code:"DAILY_BUDGET_INVALID", field:"dailyBudgetCents"}}`.
-- **Actual:** `201`; the flight was created and totals became
-  `bookedBudgetCents: -400000`, `remainingBudgetCents: 1200000`.
-- **Root cause:** `validateDailyBudget` only asserted that the value was an integer; it did not
-  require a positive amount.
-- **Fix:** require a positive integer, with the message
-  “Daily budget must be a positive whole number of cents”.
-- **Regression test:** `cypress/e2e/defect-regressions.cy.ts:18` — passes after the fix.
+The tests are in `cypress/e2e/defect-regressions.cy.ts`, and in `cypress/e2e/resilience.cy.ts`
+for 008 to 010. Their names start with the ID.
 
-## ADQA-002 — Same-day flights rejected
+## Seeded bugs
 
-- **Severity:** Medium
-- **Affected component:** `app/src/domain/campaign.ts` (`validateFlightWindow`)
-- **Steps to reproduce:**
-  1. Open the scheduler for a campaign covering 2026-08-01 → 2026-08-31.
-  2. Add a flight for 2026-08-05 → 2026-08-05.
-- **Expected:** a one-day flight is accepted (`201`, `days: 1`, cost equals one day's budget).
-- **Actual:** `422 FLIGHT_WINDOW_INVALID`, “Flight end date must be after start date”.
-- **Root cause:** the flight window used `end <= start`, which is the campaign-level rule, not the
-  flight-level rule. A flight occupies whole days inclusively, so `end === start` is valid.
-- **Fix:** reject only `end < start`; message is now “on or after start date”.
-- **Regression test:** `cypress/e2e/defect-regressions.cy.ts:36`.
+**ADQA-001, negative daily budget accepted.** `validateDailyBudget` only checked for a whole
+number. A flight at -$500 a day was booked and raised the remaining budget. Now a 422.
 
-## ADQA-003 — Adjacent flights falsely rejected as overlapping
+**ADQA-002, same-day flights rejected.** `validateFlightWindow` used `end <= start`. Flights
+include both their first and last day, so one that starts and ends on the same day is valid.
 
-- **Severity:** Medium
-- **Affected component:** `app/src/domain/campaign.ts` (`rangesOverlap`)
-- **Steps to reproduce:**
-  1. Book `scr_airport_01` from 2026-08-03 → 2026-08-10.
-  2. Book the same screen from 2026-08-11 → 2026-08-15.
-- **Expected:** both flights are accepted because the date ranges do not share a day.
-- **Actual:** the second booking returns `422 FLIGHT_OVERLAP`.
-- **Root cause:** the overlap predicate padded each range by one day on both sides, so
-  back-to-back flights looked adjacent.
-- **Fix:** use strict inclusive comparison: `aStart <= bEnd && aEnd >= bStart`.
-- **Regression test:** `cypress/e2e/defect-regressions.cy.ts:54`.
+**ADQA-003, adjacent flights rejected.** `rangesOverlap` widened both ranges by a day, so a
+flight ending on the 10th blocked one starting on the 11th.
 
-## ADQA-004 — 300-character campaign names accepted
+**ADQA-004, 300-character names accepted.** The limit of 120 existed as a constant that nothing
+used.
 
-- **Severity:** Low
-- **Affected component:** `app/src/domain/campaign.ts` (`validateCampaignName`)
-- **Steps to reproduce:**
-  1. Open `/#/campaigns/new`.
-  2. Enter a 300-character campaign name, a valid advertiser, budget, and date window.
-  3. Submit.
-- **Expected:** `422` with a `name` field error (maximum 120 characters).
-- **Actual:** `201`; the full 300-character name was persisted and shown in the UI.
-- **Root cause:** `MAX_CAMPAIGN_NAME_LENGTH` existed but was never used by the validator.
-- **Fix:** reject names longer than 120 characters after trimming.
-- **Regression test:** `cypress/e2e/defect-regressions.cy.ts:77`.
+**ADQA-005, a double-click created two campaigns.** The form had no guard while a request was
+running. It now ignores a second submit and disables the button.
 
-## ADQA-005 — Double-click creates duplicate campaigns
+**ADQA-006, flights deletable after approval.** `addFlight` checked that the campaign was a
+draft, `deleteFlight` did not. Now a 409.
 
-- **Severity:** High
-- **Affected component:** `web/src/pages/CampaignBuilderPage.ts`
-- **Steps to reproduce:**
-  1. Fill the campaign builder with valid values.
-  2. Double-click **Create campaign** while the create request is delayed.
-- **Expected:** exactly one `POST /api/campaigns` and one campaign.
-- **Actual:** two POSTs reached the server, creating two campaigns with the same details.
-- **Root cause:** the submit handler had no in-flight guard and the button was never disabled.
-- **Fix:** an `inFlight` guard plus a disabled/“Creating…” button while the request is pending.
-  The loading-state resilience test (delayed response) also locks the UI behaviour down.
-- **Observed failing regression run (controlled reproduction before the guard was restored):**
-  `AssertionError: expected 2 to equal 1`.
-- **Regression test:** `cypress/e2e/defect-regressions.cy.ts:90`.
+**ADQA-007, cents missing in the UI.** `formatCents` rounded to whole dollars, so $300.03 was
+shown as $300.
 
-## ADQA-006 — Flights can be deleted after approval or publish
+**ADQA-011, creators could approve their own campaigns.** Nothing compared the reviewer with
+the creator. Now a 409. The first fix still believed whatever reviewer name the browser sent, so
+a planner could type somebody else's address. The reviewer is now the signed-in account.
 
-- **Severity:** High
-- **Affected component:** `app/src/store.ts` (`deleteFlight`)
-- **Steps to reproduce:**
-  1. `GET /api/campaigns/cmp_seed_approved` and take its seeded flight id.
-  2. `DELETE /api/campaigns/cmp_seed_approved/flights/{flightId}`.
-  3. Repeat for `cmp_seed_live`.
-- **Expected:** `409 CAMPAIGN_LOCKED`; the approved/live plan is immutable.
-- **Actual:** `200`; the flight was removed from an approved campaign.
-- **Root cause:** `addFlight` checked for draft status, but `deleteFlight` did not.
-- **Fix:** require `draft` before deleting a flight, using the same `CAMPAIGN_LOCKED` conflict.
-- **Regression test:** `cypress/e2e/defect-regressions.cy.ts:120`.
+## Missing error handling
 
-## ADQA-007 — Flight costs and totals drop cents in the UI
+**ADQA-008, no retry after a failed create.** A 500 was shown like a validation error. It now
+gets a banner with a retry button. Its test first passed even with the defect put back, which is
+how ADQA-012 was found.
 
-- **Severity:** Medium
-- **Affected component:** `web/src/format.ts` (`formatCents`)
-- **Steps to reproduce:**
-  1. Create a campaign with an $8,000 budget.
-  2. Add a flight from 2026-08-03 → 2026-08-05 at `10001` cents/day.
-  3. Read the flight cost, booked total, and remaining budget in the scheduler.
-- **Expected:** server total is `30003` cents; UI shows `$300.03`, `$300.03`, `$7,699.97`.
-- **Actual:** UI shows `$300`, `$300`, and `$7,700` (also verified with the browser: the server
-  returned `30003` while the DOM showed `$300`).
-- **Root cause:** `formatCents` used `Math.round(cents / 100)` and printed whole dollars, so every
-  amount lost its cents.
-- **Fix:** floor to dollars and format the remainder as two digits.
-- **Regression test:** `cypress/e2e/defect-regressions.cy.ts:143`.
+**ADQA-009, no retry when the screens fail to load.** Campaign and screens were loaded together,
+so one failure replaced the whole page. They now load separately, with a retry for the screens.
 
-## ADQA-008 — Create 500 has no retryable error banner
+**ADQA-010, a publish conflict looked like a form error.** A 409 now has its own message.
 
-- **Severity:** Medium
-- **Affected component:** `web/src/pages/CampaignBuilderPage.ts`
-- **Steps to reproduce:** stub `POST /api/campaigns` with a `500` response via `cy.intercept`, then
-  submit a valid campaign builder form.
-- **Expected:** a visible error banner with a Retry action; retrying succeeds.
-- **Actual:** only the inline form error area was used, with no recovery action.
-- **Root cause:** all request failures were funnelled into the validation-error element.
-- **Fix:** dedicated `data-cy="error-banner"` with `data-cy="retry-create"` for 5xx/network errors;
-  field errors still render inline.
-- **Observed failing regression output:**
-  `Expected to find element: [data-cy="error-banner"], but never found it.`
-- **Regression test:** `cypress/e2e/resilience.cy.ts:15`.
+## Bugs nobody planted
 
-## ADQA-009 — Screens network failure has no empty state or retry
+**ADQA-012, the error banner was always visible.** "Campaign could not be created" stood on the
+form before anything had failed, because the banner's `display: flex` beat its `hidden`
+attribute. The test for ADQA-008 looked for a visible banner after a failure, so it could not
+fail. It now also checks that the banner is absent before.
 
-- **Severity:** High
-- **Affected component:** `web/src/pages/FlightSchedulerPage.ts`
-- **Steps to reproduce:** make the first `GET /api/screens` request fail at the network layer, then
-  open a campaign scheduler.
-- **Expected:** an empty state explaining the catalogue is unavailable, with a retry control.
-- **Actual:** the page could not recover and did not expose a retry path.
-- **Root cause:** campaign and screens were fetched with `Promise.all`, so a screens failure
-  collapsed the whole page into a generic load error.
-- **Fix:** load the campaign and screens independently; render `data-cy="screens-empty"` with
-  `data-cy="retry-screens"`, which retries the catalogue load.
-- **Observed failing regression output:**
-  `Expected to find element: [data-cy="screens-empty"], but never found it.`
-- **Regression test:** `cypress/e2e/resilience.cy.ts:43`.
-
-## ADQA-010 — Publish conflict is rendered as a generic form error
-
-- **Severity:** Medium
-- **Affected component:** `web/src/pages/ApprovalPage.ts`
-- **Steps to reproduce:** stub `POST /api/campaigns/**/publish` with a `409` response, then click
-  Publish on an approved campaign.
-- **Expected:** a distinct conflict message that explains the campaign state clash.
-- **Actual:** only the generic form-error element was populated.
-- **Root cause:** every API error was rendered through `showFormError`.
-- **Fix:** `409` responses render `data-cy="conflict-message"` with the server message.
-- **Observed failing regression output:**
-  `Expected to find element: [data-cy="conflict-message"], but never found it.`
-- **Regression test:** `cypress/e2e/resilience.cy.ts:73`.
-
-## ADQA-011 — Creators can approve their own campaigns
-
-- **Severity:** Critical
-- **Affected component:** `app/src/store.ts` (`transition`)
-- **Steps to reproduce:**
-  1. Create a campaign as `planner@adboard.test` (the UI's default identity).
-  2. Add a flight and submit it for approval.
-  3. On the approval page, set the reviewer to `planner@adboard.test` and approve.
-- **Expected:** `409 SELF_APPROVAL`; segregation of duties requires a different reviewer.
-- **Actual:** `200`; the campaign moved to `approved`.
-- **Root cause:** approval checked for a reviewer header but never compared the reviewer with
-  `campaign.createdBy`.
-- **Fix:** reject self-approval with `409 SELF_APPROVAL` and field `reviewer`; the UI renders it as
-  a conflict message.
-- **Regression test:** `cypress/e2e/defect-regressions.cy.ts:166`.
-
----
-
-## Exploratory coverage that produced no defect
-
-These were also exercised; the observed behaviour was correct, so they are recorded here rather
-than as defects:
-
-- Unicode campaign names (e.g. `キャンペーン Ünïcode`) persist and render correctly.
-- Zero and negative **campaign** budgets are rejected; budgets over the $10,000,000 ceiling are
-  rejected.
-- Publishing a draft or a rejected-back-to-draft campaign returns `409`.
-- Browser back/forward across the hash-routed flow returns to the correct step without losing
-  server state.
-- Rejecting without a reason returns `422` on the `reason` field and leaves the campaign pending.
+**ADQA-013, typing was lost while a flight was being saved.** The page redraws the form when the
+server answers, so anything typed in between vanished. On a slow CI runner this made the test for
+ADQA-003 fail in [the first CI run without automatic
+retries](https://github.com/AbhiramCommits/AdBoardQA/actions/runs/51569525983/attempts/1). The form is now locked until the server answers.

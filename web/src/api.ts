@@ -95,35 +95,41 @@ export class ApiRequestError extends Error {
   }
 }
 
-const USER_KEY = 'adboard.user';
-const REVIEWER_KEY = 'adboard.reviewer';
-
-export function currentUser(): string {
-  return localStorage.getItem(USER_KEY) ?? 'planner@adboard.test';
+export interface Session {
+  token: string;
+  user: { email: string; role: 'planner' | 'reviewer' | 'admin' };
 }
 
-export function setCurrentUser(user: string): void {
-  localStorage.setItem(USER_KEY, user);
+const SESSION_KEY = 'adboard.session';
+
+export function currentSession(): Session | null {
+  const stored = sessionStorage.getItem(SESSION_KEY);
+  return stored ? (JSON.parse(stored) as Session) : null;
 }
 
-export function currentReviewer(): string {
-  return localStorage.getItem(REVIEWER_KEY) ?? 'reviewer@adboard.test';
+export async function signIn(email: string, password: string): Promise<void> {
+  const session = await request<Session>('/session', {
+    method: 'POST',
+    body: { email, password },
+  });
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
 }
 
-export function setCurrentReviewer(reviewer: string): void {
-  localStorage.setItem(REVIEWER_KEY, reviewer);
+export function signOut(): void {
+  sessionStorage.removeItem(SESSION_KEY);
+  window.dispatchEvent(new Event('signed-out'));
 }
 
 async function request<T>(
   path: string,
-  options: { method?: string; body?: unknown; reviewer?: string } = {},
+  options: { method?: string; body?: unknown } = {},
 ): Promise<T> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-    'x-user': currentUser(),
   };
-  if (options.reviewer) {
-    headers['x-reviewer'] = options.reviewer;
+  const session = currentSession();
+  if (session) {
+    headers['Authorization'] = `Bearer ${session.token}`;
   }
   const response = await fetch(`/api${path}`, {
     method: options.method ?? 'GET',
@@ -137,13 +143,15 @@ async function request<T>(
       body && typeof body === 'object' && 'error' in body
         ? (body as { error: ApiErrorPayload }).error
         : { code: 'UNKNOWN', message: `Request failed with status ${response.status}` };
+    if (response.status === 401 && session) {
+      signOut(); // expired, or the server no longer accepts it
+    }
     throw new ApiRequestError(response.status, payload);
   }
   return body as T;
 }
 
 export const api = {
-  reset: () => request<{ ok: boolean }>('/test/reset', { method: 'POST' }),
   listScreens: () => request<{ screens: Screen[] }>('/screens'),
   listCampaigns: () => request<{ campaigns: CampaignSummary[] }>('/campaigns'),
   getCampaign: (id: string) => request<Campaign>(`/campaigns/${id}`),
@@ -161,17 +169,12 @@ export const api = {
     ),
   submit: (campaignId: string) =>
     request<Campaign>(`/campaigns/${campaignId}/submit`, { method: 'POST' }),
-  approve: (campaignId: string, reviewer: string) =>
-    request<Campaign>(`/campaigns/${campaignId}/approve`, {
-      method: 'POST',
-      reviewer,
-      body: { reviewer },
-    }),
-  reject: (campaignId: string, reason: string, reviewer: string) =>
+  approve: (campaignId: string) =>
+    request<Campaign>(`/campaigns/${campaignId}/approve`, { method: 'POST' }),
+  reject: (campaignId: string, reason: string) =>
     request<Campaign>(`/campaigns/${campaignId}/reject`, {
       method: 'POST',
-      reviewer,
-      body: { reason, reviewer },
+      body: { reason },
     }),
   publish: (campaignId: string) =>
     request<Campaign>(`/campaigns/${campaignId}/publish`, { method: 'POST' }),

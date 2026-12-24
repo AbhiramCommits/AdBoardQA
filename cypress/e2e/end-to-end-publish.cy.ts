@@ -11,6 +11,7 @@ describe('End-to-end publish journey', () => {
     { tags: ['@smoke'] },
     () => {
       cy.resetDb();
+      cy.loginAs('planner');
       campaignListPage.visit().startNewCampaign();
 
       cy.intercept('POST', '/api/campaigns').as('createCampaign');
@@ -40,16 +41,18 @@ describe('End-to-end publish journey', () => {
         .expectTotalCost('$3,600.00')
         .continueToReview();
 
-      approvalPage
-        .expectStatus('draft')
-        .submitForApproval()
-        .approve('reviewer@adboard.test')
-        .publish()
-        .expectStatus('live')
-        .expectLive();
+      approvalPage.expectStatus('draft').submitForApproval();
+      cy.get<string>('@campaignId').then((campaignId) => {
+        approvalPage
+          .continueAs('reviewer', campaignId)
+          .approve()
+          .publish()
+          .expectStatus('live')
+          .expectLive();
+      });
 
       cy.get<string>('@campaignId').then((campaignId) => {
-        cy.request(`/api/campaigns/${campaignId}`).then((response) => {
+        cy.apiAs('planner', `/api/campaigns/${campaignId}`).then((response) => {
           expect(response.status).to.eq(200);
           expect(response.body.status).to.eq('live');
           expect(response.body.flights).to.have.length(1);

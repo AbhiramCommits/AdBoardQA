@@ -12,3 +12,5 @@ app/data/*.json
 *.log
 *.tsbuildinfo
 .eslintcache
+.stryker-tmp/
+.replay.json

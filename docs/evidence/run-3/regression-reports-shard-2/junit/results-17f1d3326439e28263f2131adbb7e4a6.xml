@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Mocha Tests" time="3.417" tests="6" failures="0" skipped="1">
+  <testsuite name="Root Suite" timestamp="2026-12-24T11:10:29" tests="0" file="cypress/e2e/approval-workflow.cy.ts" time="0.000" failures="0">
+  </testsuite>
+  <testsuite name="Approval workflow" timestamp="2026-12-24T11:10:29" tests="6" time="3.407" failures="0" skipped="1">
+    <testcase name="Approval workflow submits and approves a campaign as a reviewer" time="0.000" classname="submits and approves a campaign as a reviewer">
+      <skipped/>
+    </testcase>
+    <testcase name="Approval workflow rejects with a reason and returns the campaign to draft" time="1.762" classname="rejects with a reason and returns the campaign to draft">
+    </testcase>
+    <testcase name="Approval workflow rejects a missing rejection reason with a field error" time="0.597" classname="rejects a missing rejection reason with a field error">
+    </testcase>
+    <testcase name="Approval workflow cannot submit a campaign with no flights" time="0.315" classname="cannot submit a campaign with no flights">
+    </testcase>
+    <testcase name="Approval workflow publishes an approved campaign to live" time="0.325" classname="publishes an approved campaign to live">
+    </testcase>
+    <testcase name="Approval workflow refuses every illegal status transition with 409" time="0.335" classname="refuses every illegal status transition with 409">
+    </testcase>
+  </testsuite>
+</testsuites>

@@ -9,9 +9,10 @@ const BASE_FLIGHT = {
   dailyBudgetCents: 40000,
 };
 
-describe('Exploratory defect regressions', () => {
+describe('Defect regressions', () => {
   beforeEach(() => {
     cy.resetDb();
+    cy.loginAs('planner');
   });
 
   it(
@@ -121,16 +122,16 @@ describe('Exploratory defect regressions', () => {
     { tags: ['@regression'] },
     () => {
       for (const campaignId of ['cmp_seed_approved', 'cmp_seed_live']) {
-        cy.request(`/api/campaigns/${campaignId}`).then((response) => {
+        cy.apiAs('planner', `/api/campaigns/${campaignId}`).then((response) => {
           const flightId = response.body.flights[0].id as string;
-          cy.request({
+          cy.apiAs('planner', {
             method: 'DELETE',
             url: `/api/campaigns/${campaignId}/flights/${flightId}`,
             failOnStatusCode: false,
           }).then((deleteResponse) => {
             expect(deleteResponse.status).to.eq(409);
             expect(deleteResponse.body.error.code).to.eq('CAMPAIGN_LOCKED');
-            cy.request(`/api/campaigns/${campaignId}`)
+            cy.apiAs('planner', `/api/campaigns/${campaignId}`)
               .its('body.flights')
               .should('have.length', 1);
           });
@@ -166,20 +167,16 @@ describe('Exploratory defect regressions', () => {
     'ADQA-011: refuses a reviewer approving their own campaign',
     { tags: ['@regression'] },
     () => {
-      cy.seedCampaign().then((campaign) => {
+      cy.seedCampaign({}, 'admin').then((campaign) => {
         cy.apiAddFlight(campaign.id, BASE_FLIGHT);
 
-        approvalPage
-          .visit(campaign.id)
-          .submitForApproval()
-          .typeReviewer('planner@adboard.test')
-          .clickApprove();
+        approvalPage.continueAs('admin', campaign.id).submitForApproval().clickApprove();
 
         approvalPage
           .expectConflict('cannot approve campaigns they created')
           .expectStatus('pending_approval');
 
-        cy.request(`/api/campaigns/${campaign.id}`)
+        cy.apiAs('planner', `/api/campaigns/${campaign.id}`)
           .its('body.status')
           .should('eq', 'pending_approval');
       });

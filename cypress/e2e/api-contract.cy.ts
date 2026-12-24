@@ -18,6 +18,7 @@ describe('REST contract', () => {
     { tags: ['@regression'] },
     () => {
       cy.resetDb();
+      cy.loginAs('planner');
       cy.intercept('GET', '/api/screens').as('screens');
       cy.intercept('GET', '/api/campaigns').as('campaigns');
 
@@ -53,6 +54,7 @@ describe('REST contract', () => {
     { tags: ['@regression'] },
     () => {
       cy.resetDb();
+      cy.loginAs('planner');
       campaignBuilderPage.visit();
       cy.intercept('POST', '/api/campaigns').as('create');
 
@@ -108,6 +110,7 @@ describe('REST contract', () => {
     { tags: ['@regression'] },
     () => {
       cy.resetDb();
+      cy.loginAs('planner');
       cy.seedCampaign().then((campaign) => {
         cy.wrap(campaign).as('campaign');
       });
@@ -149,6 +152,7 @@ describe('REST contract', () => {
     { tags: ['@regression'] },
     () => {
       cy.resetDb();
+      cy.loginAs('planner');
       cy.seedCampaign().then((campaign) => {
         cy.apiAddFlight(campaign.id, FLIGHT);
         cy.wrap(campaign).as('campaign');
@@ -169,12 +173,13 @@ describe('REST contract', () => {
         expect(response?.body.status).to.eq('pending_approval');
       });
 
-      approvalPage.approve('reviewer@adboard.test');
+      cy.get<Campaign>('@campaign').then((campaign) => {
+        approvalPage.continueAs('reviewer', campaign.id).approve();
+      });
       cy.wait('@approve').then(({ request, response }) => {
         expect(request.method).to.eq('POST');
         expect(request.url).to.match(/\/approve$/);
-        expect(request.headers['x-reviewer']).to.eq('reviewer@adboard.test');
-        assertSchema(request.body, schemas.approveRequest, 'approve body');
+        expect(request.headers['authorization']).to.match(/^Bearer /);
         expect(response?.statusCode).to.eq(200);
         assertSchema(response?.body, schemas.campaignDetail, 'approve response');
         expect(response?.body.status).to.eq('approved');
@@ -196,6 +201,7 @@ describe('REST contract', () => {
     { tags: ['@regression'] },
     () => {
       cy.resetDb();
+      cy.loginAs('planner');
       cy.seedCampaign().then((campaign) => {
         cy.apiAddFlight(campaign.id, FLIGHT);
         cy.wrap(campaign).as('campaign');
@@ -206,7 +212,9 @@ describe('REST contract', () => {
         approvalPage.visit(campaign.id).submitForApproval();
       });
 
-      approvalPage.clickReject();
+      cy.get<Campaign>('@campaign').then((campaign) => {
+        approvalPage.continueAs('reviewer', campaign.id).clickReject();
+      });
       cy.wait('@reject').then(({ request, response }) => {
         expect(request.method).to.eq('POST');
         expect(response?.statusCode).to.eq(422);
@@ -237,7 +245,7 @@ describe('REST contract', () => {
         assertSchema(response.body, schemas.resetResult, 'POST /api/test/reset');
       });
 
-      cy.request({
+      cy.apiAs('planner', {
         method: 'POST',
         url: '/api/campaigns/cmp_seed_draft/publish',
         failOnStatusCode: false,

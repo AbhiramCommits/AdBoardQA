@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Mocha Tests" time="7.235" tests="6" failures="0">
+  <testsuite name="Root Suite" timestamp="2026-12-24T11:10:29" tests="0" file="cypress/e2e/api-contract.cy.ts" time="0.000" failures="0">
+  </testsuite>
+  <testsuite name="REST contract" timestamp="2026-12-24T11:10:29" tests="6" time="7.229" failures="0">
+    <testcase name="REST contract serves screens, campaign list and campaign detail with the documented schema" time="0.575" classname="serves screens, campaign list and campaign detail with the documented schema">
+    </testcase>
+    <testcase name="REST contract returns 201 for a valid create and 422 with the error envelope for invalid input" time="3.128" classname="returns 201 for a valid create and 422 with the error envelope for invalid input">
+    </testcase>
+    <testcase name="REST contract books and deletes flights with the documented request and response shapes" time="1.383" classname="books and deletes flights with the documented request and response shapes">
+    </testcase>
+    <testcase name="REST contract contracts submit, approve and publish transitions" time="0.771" classname="contracts submit, approve and publish transitions">
+    </testcase>
+    <testcase name="REST contract contracts rejection, including the 422 reason validation" time="1.193" classname="contracts rejection, including the 422 reason validation">
+    </testcase>
+    <testcase name="REST contract returns 200 for reset and a 409 error envelope for an illegal transition" time="0.050" classname="returns 200 for reset and a 409 error envelope for an illegal transition">
+    </testcase>
+  </testsuite>
+</testsuites>

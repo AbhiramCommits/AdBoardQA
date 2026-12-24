@@ -1,4 +1,4 @@
-import type { CampaignStatus } from '../types';
+import type { CampaignStatus, Role } from '../types';
 
 /** Page object for the approval / publish panel (steps 3 and 4 of the flow). */
 export class ApprovalPage {
@@ -29,10 +29,17 @@ export class ApprovalPage {
     return this;
   }
 
-  typeReviewer(reviewer: string): this {
-    cy.get('[data-cy="reviewer-input"]').clear();
-    cy.get('[data-cy="reviewer-input"]').type(reviewer);
+  expectWaitingForReviewer(): this {
+    cy.get('[data-cy="needs-reviewer"]').should('be.visible');
+    cy.get('[data-cy="approve"]').should('not.exist');
+    cy.get('[data-cy="reject"]').should('not.exist');
     return this;
+  }
+
+  /** Signs in as somebody else and opens the same plan. */
+  continueAs(role: Role, campaignId: string): this {
+    cy.loginAs(role);
+    return this.visit(campaignId);
   }
 
   clickApprove(): this {
@@ -40,10 +47,7 @@ export class ApprovalPage {
     return this;
   }
 
-  approve(reviewer?: string): this {
-    if (reviewer) {
-      this.typeReviewer(reviewer);
-    }
+  approve(): this {
     this.clickApprove();
     this.expectStatus('approved');
     return this;
@@ -60,10 +64,7 @@ export class ApprovalPage {
     return this;
   }
 
-  reject(reason: string, reviewer?: string): this {
-    if (reviewer) {
-      this.typeReviewer(reviewer);
-    }
+  reject(reason: string): this {
     this.typeRejectionReason(reason);
     this.clickReject();
     this.expectStatus('draft');
