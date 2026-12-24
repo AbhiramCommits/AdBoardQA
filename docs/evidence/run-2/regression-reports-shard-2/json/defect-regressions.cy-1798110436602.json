@@ -1,0 +1,60 @@
+{
+  "spec": "cypress/e2e/defect-regressions.cy.ts",
+  "stats": {
+    "tests": 8,
+    "passes": 8,
+    "failures": 0,
+    "pending": 0,
+    "duration": 13204
+  },
+  "tests": [
+    {
+      "title": "Defect regressions ADQA-001: rejects a negative daily flight budget",
+      "state": "passed",
+      "duration": 1368,
+      "error": null
+    },
+    {
+      "title": "Defect regressions ADQA-002: accepts a same-day flight",
+      "state": "passed",
+      "duration": 1225,
+      "error": null
+    },
+    {
+      "title": "Defect regressions ADQA-003: accepts adjacent, non-overlapping flights on one screen",
+      "state": "passed",
+      "duration": 2300,
+      "error": null
+    },
+    {
+      "title": "Defect regressions ADQA-004: rejects a 300-character campaign name",
+      "state": "passed",
+      "duration": 5049,
+      "error": null
+    },
+    {
+      "title": "Defect regressions ADQA-005: double-clicking create sends exactly one POST",
+      "state": "passed",
+      "duration": 2340,
+      "error": null
+    },
+    {
+      "title": "Defect regressions ADQA-006: refuses to delete a flight after approval or publish",
+      "state": "passed",
+      "duration": 128,
+      "error": null
+    },
+    {
+      "title": "Defect regressions ADQA-007: shows cent-accurate flight costs and totals",
+      "state": "passed",
+      "duration": 189,
+      "error": null
+    },
+    {
+      "title": "Defect regressions ADQA-011: refuses a reviewer approving their own campaign",
+      "state": "passed",
+      "duration": 452,
+      "error": null
+    }
+  ]
+}

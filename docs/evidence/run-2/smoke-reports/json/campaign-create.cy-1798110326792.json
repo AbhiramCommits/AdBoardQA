@@ -1,0 +1,42 @@
+{
+  "spec": "cypress/e2e/campaign-create.cy.ts",
+  "stats": {
+    "tests": 5,
+    "passes": 1,
+    "failures": 0,
+    "pending": 4,
+    "duration": 2412
+  },
+  "tests": [
+    {
+      "title": "Campaign creation creates a campaign and opens the flight scheduler",
+      "state": "passed",
+      "duration": 2362,
+      "error": null
+    },
+    {
+      "title": "Campaign creation ADQA-012: shows no error banner before anything has failed",
+      "state": "pending",
+      "duration": 0,
+      "error": null
+    },
+    {
+      "title": "Campaign creation shows inline field errors for every required campaign field",
+      "state": "pending",
+      "duration": 0,
+      "error": null
+    },
+    {
+      "title": "Campaign creation rejects a campaign whose end date is before its start date",
+      "state": "pending",
+      "duration": 0,
+      "error": null
+    },
+    {
+      "title": "Campaign creation rejects a zero-dollar campaign budget",
+      "state": "pending",
+      "duration": 0,
+      "error": null
+    }
+  ]
+}

@@ -17,6 +17,13 @@ on the second try would show up as a failure. Three clean runs don't prove there
 tests.
 
 <!-- runs:start -->
+
+| CI run | Commit | Cypress tests | Passed | Failed | Time in the browser |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [1](https://github.com/AbhiramCommits/AdBoardQA/actions/runs/51570896863/attempts/1) | `d574063` | 42 | 42 | 0 | 55 s |
+| [2](https://github.com/AbhiramCommits/AdBoardQA/actions/runs/51570896863/attempts/2) | `d574063` | 42 | 42 | 0 | 52 s |
+| [3](https://github.com/AbhiramCommits/AdBoardQA/actions/runs/51570896863/attempts/3) | `d574063` | 42 | 42 | 0 | 52 s |
+
 <!-- runs:end -->
 
 **The seeded bugs.** Eight known bugs were written into the first version and three
@@ -26,6 +33,22 @@ test named after it. The [defect log](docs/DEFECT_LOG.md) has the outcome for ea
 **Coverage of all server code** by the Vitest tests:
 
 <!-- coverage:start -->
+
+| Server code | Statements | Branches | Functions |
+| --- | ---: | ---: | ---: |
+| **All** | 98.89% | 95.16% | 98.21% |
+| `app.ts` | 100% | 95.23% | 100% |
+| `auth.ts` | 100% | 97.14% | 100% |
+| `errors.ts` | 100% | 100% | 100% |
+| `seed.ts` | 100% | 100% | 100% |
+| `server.ts` | 0% | 0% | 0% |
+| `store.ts` | 100% | 96.1% | 100% |
+| `domain/campaign.ts` | 100% | 99% | 100% |
+| `domain/index.ts` | 100% | 100% | 100% |
+| `routes/campaigns.ts` | 100% | 70% | 100% |
+| `routes/screens.ts` | 100% | 100% | 100% |
+| `routes/session.ts` | 100% | 100% | 100% |
+
 <!-- coverage:end -->
 
 **Mutation testing.** StrykerJS makes small changes to the business rules and the store, and
@@ -34,6 +57,13 @@ were wrong. The score is from the first complete run. No test was added and no m
 to raise it. [Full report](docs/evidence/mutation.html) (download to view).
 
 <!-- mutation:start -->
+
+| File | Mutants | Caught | Survived | Not reached | Score |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `src/domain/campaign.ts` | 311 | 276 | 34 | 1 | 88.7% |
+| `src/store.ts` | 210 | 199 | 9 | 2 | 94.8% |
+| **Both** | 521 | 475 | 43 | 3 | 91.2% |
+
 <!-- mutation:end -->
 
 ## Sign-in

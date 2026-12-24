@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Mocha Tests" time="6.592" tests="4" failures="0" skipped="1">
+  <testsuite name="Root Suite" timestamp="2026-12-24T11:03:20" tests="0" file="cypress/e2e/flight-scheduling.cy.ts" time="0.000" failures="0">
+  </testsuite>
+  <testsuite name="Flight scheduling" timestamp="2026-12-24T11:03:20" tests="4" time="6.580" failures="0" skipped="1">
+    <testcase name="Flight scheduling books a flight and computes cost and impressions" time="0.000" classname="books a flight and computes cost and impressions">
+      <skipped/>
+    </testcase>
+    <testcase name="Flight scheduling rejects a flight that overflows the campaign budget" time="1.549" classname="rejects a flight that overflows the campaign budget">
+    </testcase>
+    <testcase name="Flight scheduling rejects overlapping dates for the same screen and campaign" time="2.428" classname="rejects overlapping dates for the same screen and campaign">
+    </testcase>
+    <testcase name="Flight scheduling deletes a flight and recomputes the totals" time="2.514" classname="deletes a flight and recomputes the totals">
+    </testcase>
+  </testsuite>
+</testsuites>

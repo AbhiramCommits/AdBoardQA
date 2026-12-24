@@ -1,0 +1,36 @@
+{
+  "spec": "cypress/e2e/flight-scheduling.cy.ts",
+  "stats": {
+    "tests": 4,
+    "passes": 3,
+    "failures": 0,
+    "pending": 1,
+    "duration": 6008
+  },
+  "tests": [
+    {
+      "title": "Flight scheduling books a flight and computes cost and impressions",
+      "state": "pending",
+      "duration": 0,
+      "error": null
+    },
+    {
+      "title": "Flight scheduling rejects a flight that overflows the campaign budget",
+      "state": "passed",
+      "duration": 1351,
+      "error": null
+    },
+    {
+      "title": "Flight scheduling rejects overlapping dates for the same screen and campaign",
+      "state": "passed",
+      "duration": 2250,
+      "error": null
+    },
+    {
+      "title": "Flight scheduling deletes a flight and recomputes the totals",
+      "state": "passed",
+      "duration": 2331,
+      "error": null
+    }
+  ]
+}

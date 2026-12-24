@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Mocha Tests" time="13.204" tests="8" failures="0">
+  <testsuite name="Root Suite" timestamp="2026-12-24T11:07:03" tests="0" file="cypress/e2e/defect-regressions.cy.ts" time="0.000" failures="0">
+  </testsuite>
+  <testsuite name="Defect regressions" timestamp="2026-12-24T11:07:03" tests="8" time="13.200" failures="0">
+    <testcase name="Defect regressions ADQA-001: rejects a negative daily flight budget" time="1.368" classname="ADQA-001: rejects a negative daily flight budget">
+    </testcase>
+    <testcase name="Defect regressions ADQA-002: accepts a same-day flight" time="1.225" classname="ADQA-002: accepts a same-day flight">
+    </testcase>
+    <testcase name="Defect regressions ADQA-003: accepts adjacent, non-overlapping flights on one screen" time="2.300" classname="ADQA-003: accepts adjacent, non-overlapping flights on one screen">
+    </testcase>
+    <testcase name="Defect regressions ADQA-004: rejects a 300-character campaign name" time="5.049" classname="ADQA-004: rejects a 300-character campaign name">
+    </testcase>
+    <testcase name="Defect regressions ADQA-005: double-clicking create sends exactly one POST" time="2.340" classname="ADQA-005: double-clicking create sends exactly one POST">
+    </testcase>
+    <testcase name="Defect regressions ADQA-006: refuses to delete a flight after approval or publish" time="0.128" classname="ADQA-006: refuses to delete a flight after approval or publish">
+    </testcase>
+    <testcase name="Defect regressions ADQA-007: shows cent-accurate flight costs and totals" time="0.189" classname="ADQA-007: shows cent-accurate flight costs and totals">
+    </testcase>
+    <testcase name="Defect regressions ADQA-011: refuses a reviewer approving their own campaign" time="0.452" classname="ADQA-011: refuses a reviewer approving their own campaign">
+    </testcase>
+  </testsuite>
+</testsuites>

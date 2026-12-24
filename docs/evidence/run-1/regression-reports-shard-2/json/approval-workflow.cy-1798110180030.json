@@ -1,0 +1,48 @@
+{
+  "spec": "cypress/e2e/approval-workflow.cy.ts",
+  "stats": {
+    "tests": 6,
+    "passes": 5,
+    "failures": 0,
+    "pending": 1,
+    "duration": 3578
+  },
+  "tests": [
+    {
+      "title": "Approval workflow submits and approves a campaign as a reviewer",
+      "state": "pending",
+      "duration": 0,
+      "error": null
+    },
+    {
+      "title": "Approval workflow rejects with a reason and returns the campaign to draft",
+      "state": "passed",
+      "duration": 1666,
+      "error": null
+    },
+    {
+      "title": "Approval workflow rejects a missing rejection reason with a field error",
+      "state": "passed",
+      "duration": 688,
+      "error": null
+    },
+    {
+      "title": "Approval workflow cannot submit a campaign with no flights",
+      "state": "passed",
+      "duration": 413,
+      "error": null
+    },
+    {
+      "title": "Approval workflow publishes an approved campaign to live",
+      "state": "passed",
+      "duration": 361,
+      "error": null
+    },
+    {
+      "title": "Approval workflow refuses every illegal status transition with 409",
+      "state": "passed",
+      "duration": 348,
+      "error": null
+    }
+  ]
+}
