@@ -12,21 +12,21 @@ tests. Each test must pass before the change and fail after it. The outcome is i
 
 <!-- replay:start -->
 
-| Defect | | Caught by its Cypress test | Server tests that fail |
-| --- | --- | --- | ---: |
-| ADQA-001 | Negative daily budget accepted | yes | 2 |
-| ADQA-002 | Same-day flights rejected | yes | 2 |
-| ADQA-003 | Adjacent flights rejected as overlapping | yes | 2 |
-| ADQA-004 | 300-character names accepted | yes | 1 |
-| ADQA-005 | Double-click creates two campaigns | yes | 0 |
-| ADQA-006 | Flights deletable after approval | yes | 3 |
-| ADQA-007 | Cents missing in the UI | yes | 0 |
-| ADQA-008 | No retry after a failed create | yes | 0 |
-| ADQA-009 | No retry when screens fail to load | yes | 0 |
-| ADQA-010 | Publish conflict shown as a form error | yes | 0 |
-| ADQA-011 | Creators approve their own campaigns | yes | 2 |
-| ADQA-012 | Error banner shown before anything failed | yes | 0 |
-| ADQA-013 | Typing lost while a flight is saved | yes | 0 |
+| Defect   |                                           | Caught by its Cypress test | Server tests that fail |
+| -------- | ----------------------------------------- | -------------------------- | ---------------------: |
+| ADQA-001 | Negative daily budget accepted            | yes                        |                      2 |
+| ADQA-002 | Same-day flights rejected                 | yes                        |                      2 |
+| ADQA-003 | Adjacent flights rejected as overlapping  | yes                        |                      2 |
+| ADQA-004 | 300-character names accepted              | yes                        |                      1 |
+| ADQA-005 | Double-click creates two campaigns        | yes                        |                      0 |
+| ADQA-006 | Flights deletable after approval          | yes                        |                      3 |
+| ADQA-007 | Cents missing in the UI                   | yes                        |                      0 |
+| ADQA-008 | No retry after a failed create            | yes                        |                      0 |
+| ADQA-009 | No retry when screens fail to load        | yes                        |                      0 |
+| ADQA-010 | Publish conflict shown as a form error    | yes                        |                      0 |
+| ADQA-011 | Creators approve their own campaigns      | yes                        |                      2 |
+| ADQA-012 | Error banner shown before anything failed | yes                        |                      0 |
+| ADQA-013 | Typing lost while a flight is saved       | yes                        |                      0 |
 
 <!-- replay:end -->
 

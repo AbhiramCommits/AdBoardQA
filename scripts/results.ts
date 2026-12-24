@@ -5,6 +5,7 @@
  *   npm run results
  *   npm run results -- --check   # fails if a table is out of date
  */
+import * as prettier from 'prettier';
 import fs from 'node:fs';
 import { readResults } from './triage';
 
@@ -111,23 +112,28 @@ const sections: Array<[string, string, () => string[]]> = [
   ['docs/DEFECT_LOG.md', 'replay', replayTable],
 ];
 
-let stale = false;
-for (const [file, name, build] of sections) {
-  const text = fs.readFileSync(file, 'utf8');
-  const pattern = new RegExp(`(<!-- ${name}:start -->\n)[^]*?(<!-- ${name}:end -->)`);
-  if (!pattern.test(text)) {
-    throw new Error(`${file} has no ${name} section`);
-  }
-  const updated = text.replace(
-    pattern,
-    (_match, start: string, end: string) => `${start}\n${build().join('\n')}\n\n${end}`,
-  );
-  if (updated !== text) {
-    stale = true;
-    if (!process.argv.includes('--check')) {
-      fs.writeFileSync(file, updated);
+async function main(): Promise<void> {
+  let stale = false;
+  for (const [file, name, build] of sections) {
+    const table = await prettier.format(build().join('\n'), { parser: 'markdown' });
+    const text = fs.readFileSync(file, 'utf8');
+    const pattern = new RegExp(`(<!-- ${name}:start -->\n)[^]*?(<!-- ${name}:end -->)`);
+    if (!pattern.test(text)) {
+      throw new Error(`${file} has no ${name} section`);
     }
-    console.log(`${file}: ${name} table changed`);
+    const updated = text.replace(
+      pattern,
+      (_match, start: string, end: string) => `${start}\n${table}\n${end}`,
+    );
+    if (updated !== text) {
+      stale = true;
+      if (!process.argv.includes('--check')) {
+        fs.writeFileSync(file, updated);
+      }
+      console.log(`${file}: ${name} table changed`);
+    }
   }
+  process.exitCode = stale && process.argv.includes('--check') ? 1 : 0;
 }
-process.exitCode = stale && process.argv.includes('--check') ? 1 : 0;
+
+void main();

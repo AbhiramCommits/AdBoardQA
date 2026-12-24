@@ -23,6 +23,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npx prettier --check .
+      - name: Tables match the committed evidence
+        run: npm run results -- --check
       - run: npm run typecheck
       - name: Unit tests with coverage
         run: npm run test:unit -- --coverage
