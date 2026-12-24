@@ -1,0 +1,98 @@
+[
+  {
+    "id": "ADQA-001",
+    "title": "Negative daily budget accepted",
+    "file": "app/src/domain/campaign.ts",
+    "caughtByNamedTest": true,
+    "error": "Timed out retrying after 4000ms: expected '<p.form-error>' to be 'visible'",
+    "failedServerTests": 2
+  },
+  {
+    "id": "ADQA-002",
+    "title": "Same-day flights rejected",
+    "file": "app/src/domain/campaign.ts",
+    "caughtByNamedTest": true,
+    "error": "Timed out retrying after 4000ms: Expected to find content: 'Skyline Arrivals' within the selector: '[data-cy=\"flight-row\"]' but never did.",
+    "failedServerTests": 2
+  },
+  {
+    "id": "ADQA-003",
+    "title": "Adjacent flights rejected as overlapping",
+    "file": "app/src/domain/campaign.ts",
+    "caughtByNamedTest": true,
+    "error": "Timed out retrying after 4000ms: Not enough elements found. Found '1', expected '2'.",
+    "failedServerTests": 2
+  },
+  {
+    "id": "ADQA-004",
+    "title": "300-character names accepted",
+    "file": "app/src/domain/campaign.ts",
+    "caughtByNamedTest": true,
+    "error": "Timed out retrying after 4000ms: expected '<p.form-error>' to be 'visible'",
+    "failedServerTests": 1
+  },
+  {
+    "id": "ADQA-005",
+    "title": "Double-click creates two campaigns",
+    "file": "web/src/pages/CampaignBuilderPage.ts",
+    "caughtByNamedTest": true,
+    "error": "expected 2 to equal 1",
+    "failedServerTests": 0
+  },
+  {
+    "id": "ADQA-006",
+    "title": "Flights deletable after approval",
+    "file": "app/src/store.ts",
+    "caughtByNamedTest": true,
+    "error": "expected 200 to equal 409",
+    "failedServerTests": 3
+  },
+  {
+    "id": "ADQA-007",
+    "title": "Cents missing in the UI",
+    "file": "web/src/format.ts",
+    "caughtByNamedTest": true,
+    "error": "Timed out retrying after 4000ms: expected '<td>' to have text '$300.03', but the text was '$300'",
+    "failedServerTests": 0
+  },
+  {
+    "id": "ADQA-008",
+    "title": "No retry after a failed create",
+    "file": "web/src/pages/CampaignBuilderPage.ts",
+    "caughtByNamedTest": true,
+    "error": "Timed out retrying after 4000ms: expected '<div.error-banner>' to be 'visible'",
+    "failedServerTests": 0
+  },
+  {
+    "id": "ADQA-009",
+    "title": "No retry when screens fail to load",
+    "file": "web/src/pages/FlightSchedulerPage.ts",
+    "caughtByNamedTest": true,
+    "error": "Timed out retrying after 4000ms: Expected to find element: `[data-cy=\"screens-empty\"]`, but never found it.",
+    "failedServerTests": 0
+  },
+  {
+    "id": "ADQA-010",
+    "title": "Publish conflict shown as a form error",
+    "file": "web/src/pages/ApprovalPage.ts",
+    "caughtByNamedTest": true,
+    "error": "Timed out retrying after 4000ms: expected '<p.form-error>' to be 'visible'",
+    "failedServerTests": 0
+  },
+  {
+    "id": "ADQA-011",
+    "title": "Creators approve their own campaigns",
+    "file": "app/src/store.ts",
+    "caughtByNamedTest": true,
+    "error": "Timed out retrying after 4000ms: expected '<p.form-error>' to be 'visible'",
+    "failedServerTests": 2
+  },
+  {
+    "id": "ADQA-012",
+    "title": "Error banner shown before anything failed",
+    "file": "web/src/styles.css",
+    "caughtByNamedTest": true,
+    "error": "Timed out retrying after 4000ms: expected '<div.error-banner>' not to be 'visible'",
+    "failedServerTests": 0
+  }
+]
