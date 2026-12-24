@@ -7,3 +7,5 @@ cypress/screenshots
 cypress/downloads
 app/data
 package-lock.json
+.stryker-tmp
+docs/evidence

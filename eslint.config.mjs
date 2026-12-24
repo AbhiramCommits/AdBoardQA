@@ -14,6 +14,8 @@ export default tseslint.config(
       'scripts/*.cjs',
       'scripts/*.mjs',
       'app/data/**',
+      'docs/evidence/**',
+      '**/.stryker-tmp/**',
     ],
   },
   js.configs.recommended,

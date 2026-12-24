@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { XMLParser } from 'fast-xml-parser';
 
 interface FailureMessage {
@@ -7,7 +8,7 @@ interface FailureMessage {
   message: string;
 }
 
-interface SpecResult {
+export interface SpecResult {
   spec: string;
   tests: number;
   passes: number;
@@ -17,7 +18,6 @@ interface SpecResult {
   failureMessages: FailureMessage[];
 }
 
-const reportDirectory = path.resolve(process.argv[2] ?? 'cypress/reports');
 const xmlParser = new XMLParser({
   ignoreAttributes: false,
   attributeNamePrefix: '@_',
@@ -63,7 +63,7 @@ interface MergedTest {
   durationMs: number;
 }
 
-function parseJsonResults(): SpecResult[] {
+function parseJsonResults(reportDirectory: string): SpecResult[] {
   // Smoke and regression runs produce one report per spec. Merge by test title
   // across reports so a test that is pending in one tagged run and executed in
   // another is counted exactly once.
@@ -140,7 +140,7 @@ function parseJsonResults(): SpecResult[] {
   });
 }
 
-function parseJunitResults(): SpecResult[] {
+function parseJunitResults(reportDirectory: string): SpecResult[] {
   const results: SpecResult[] = [];
 
   for (const file of walk(reportDirectory, '.xml')) {
@@ -289,28 +289,34 @@ function buildMarkdown(results: SpecResult[]): string {
   return lines.join('\n');
 }
 
-const junitResults = parseJunitResults();
-const jsonResults = parseJsonResults();
-const merged = new Map<string, SpecResult>();
-
-for (const result of junitResults) {
-  merged.set(result.spec, result);
-}
-for (const result of jsonResults) {
-  merged.set(result.spec, result);
-}
-
-const results = [...merged.values()];
-
-if (results.length === 0) {
-  console.log(`No Cypress JSON or JUnit reports found under ${reportDirectory}`);
-  process.exit(0);
+/** One entry per spec. The JSON report wins over the JUnit file of the same spec. */
+export function readResults(reportDirectory: string): SpecResult[] {
+  const merged = new Map<string, SpecResult>();
+  for (const result of [
+    ...parseJunitResults(reportDirectory),
+    ...parseJsonResults(reportDirectory),
+  ]) {
+    merged.set(result.spec, result);
+  }
+  return [...merged.values()];
 }
 
-const markdown = buildMarkdown(results);
-console.log(markdown);
+function main(): void {
+  const reportDirectory = path.resolve(process.argv[2] ?? 'cypress/reports');
+  const results = readResults(reportDirectory);
+  if (results.length === 0) {
+    console.log(`No Cypress JSON or JUnit reports found under ${reportDirectory}`);
+    process.exitCode = 1;
+    return;
+  }
+  const markdown = buildMarkdown(results);
+  console.log(markdown);
+  const summaryPath = process.env['GITHUB_STEP_SUMMARY'];
+  if (summaryPath) {
+    fs.appendFileSync(summaryPath, `${markdown}\n`, 'utf8');
+  }
+}
 
-const summaryPath = process.env['GITHUB_STEP_SUMMARY'];
-if (summaryPath) {
-  fs.appendFileSync(summaryPath, `${markdown}\n`, 'utf8');
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  main();
 }
