@@ -22,7 +22,7 @@ describe('API failure simulation', () => {
 
       cy.resetDb();
       cy.loginAs('planner');
-      campaignBuilderPage.visit();
+      campaignBuilderPage.visit().expectFormVisible().expectNoErrorBanner();
       cy.then(() => {
         cy.intercept(
           { method: 'POST', url: '/api/campaigns', times: 1 },

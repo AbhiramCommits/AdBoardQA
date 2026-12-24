@@ -31,6 +31,15 @@ describe('Campaign creation', () => {
   });
 
   it(
+    'ADQA-012: shows no error banner before anything has failed',
+    { tags: ['@regression'] },
+    () => {
+      campaignListPage.startNewCampaign();
+      campaignBuilderPage.expectFormVisible().expectNoErrorBanner();
+    },
+  );
+
+  it(
     'shows inline field errors for every required campaign field',
     { tags: ['@regression'] },
     () => {

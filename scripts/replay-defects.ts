@@ -134,6 +134,16 @@ const DEFECTS: Defect[] = [
       actor.trim()`,
     spec: REGRESSIONS,
   },
+  {
+    id: 'ADQA-012',
+    title: 'Error banner shown before anything failed',
+    file: 'web/src/styles.css',
+    correct: `[hidden] {
+  display: none !important;
+}`,
+    defective: '',
+    spec: 'cypress/e2e/campaign-create.cy.ts',
+  },
 ];
 
 interface TestReport {
